@@ -101,13 +101,25 @@ namespace SS14.Admin
                 ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
             };
 
-            foreach (var ip in Configuration.GetSection("ForwardProxies").Get<string[]>() ?? Array.Empty<string>())
+            foreach (var entry in Configuration.GetSection("ForwardProxies").Get<string[]>() ?? Array.Empty<string>())
             {
-                var address = IPAddress.Parse(ip);
-                forwardedHeadersOptions.KnownProxies.Add(address);
-                forwardedHeadersOptions.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(
-                    address,
-                    address.GetAddressBytes().Length * 8));
+                if (!IPHelper.TryParseIpOrCidr(entry, out var parsed))
+                    throw new InvalidOperationException($"Invalid IP address or CIDR notation in ForwardProxies: {entry}");
+
+                var (ipAddress, prefixLength) = parsed;
+                if (prefixLength.HasValue)
+                {
+                    // CIDR subnet (e.g. 172.16.0.0/12)
+                    forwardedHeadersOptions.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(ipAddress, prefixLength.Value));
+                }
+                else
+                {
+                    // Single IP: as a known proxy and as a /32 (/128) network, so the Docker proxy works for the OAuth callback
+                    forwardedHeadersOptions.KnownProxies.Add(ipAddress);
+                    forwardedHeadersOptions.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(
+                        ipAddress,
+                        ipAddress.GetAddressBytes().Length * 8));
+                }
             }
 
             app.UseForwardedHeaders(forwardedHeadersOptions);
