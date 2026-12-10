@@ -1,0 +1,23 @@
+@page "{id:int}"
+@model SS14.Admin.Pages.EventItems.Delete
+
+@{
+    var playerName = Model.Player is { } player
+        ? $"{player.LastSeenUserName} ({Model.Item.PlayerUserId})"
+        : Model.Item.PlayerUserId.ToString();
+
+    ViewData["Title"] = $"Delete event item #{Model.Item.Id}";
+}
+
+<form method="post" class="container" asp-route-id="@Model.Item.Id">
+    <div class="mb-3 form-label">
+        Are you sure you want to delete event item #@Model.Item.Id
+        <strong>@(Model.Item.CustomName ?? Model.Item.PrototypeId)</strong>
+        (<span class="font-monospace">@Model.Item.PrototypeId</span>)
+        from <strong>@playerName</strong>?
+        This cannot be undone. To keep the item but stop it spawning, disable it instead.
+    </div>
+    <input type="submit" value="Delete" class="btn btn-danger">
+    <a asp-page="./Edit" asp-route-id="@Model.Item.Id" class="btn btn-secondary">Edit instead</a>
+    <a asp-page="./Index" class="btn btn-secondary">Cancel</a>
+</form>

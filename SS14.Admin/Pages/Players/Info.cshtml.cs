@@ -15,6 +15,8 @@ public sealed class Info : PageModel
 
     public bool Whitelisted { get; set; }
     public List<string> RoleWhitelists { get; set; } = new();
+    public int EventItemsTotal { get; set; }
+    public int EventItemsActive { get; set; }
     public Player Player { get; set; } = default!;
     public IAdminRemarksCommon[] Remarks { get; set; } = default!;
     public PlayTime[] PlayTimes { get; set; } = default!;
@@ -90,6 +92,11 @@ public sealed class Info : PageModel
             .Select(w => w.RoleId)
             .OrderBy(r => r)
             .ToListAsync();
+
+        var eventItems = _dbContext.HorizonAdminLoadout.Where(i => i.PlayerUserId == userId);
+        EventItemsTotal = await eventItems.CountAsync();
+        EventItemsActive = await eventItems
+            .CountAsync(i => i.IsEnabled && (i.RemainingUses == null || i.RemainingUses > 0));
 
         return Page();
 

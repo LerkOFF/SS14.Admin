@@ -1,0 +1,27 @@
+@page
+@using SS14.Admin.Pages.EventItems
+@model SS14.Admin.Pages.EventItems.Create
+
+@{
+    ViewData["Title"] = "Grant event item";
+}
+
+<partial name="Shared/StatusMessageAlert" />
+
+<form method="post" class="container">
+    <h2>Grant event item</h2>
+    @if (Model.CopiedFrom != null)
+    {
+        <div class="alert alert-info">Pre-filled from item #@Model.CopiedFrom. Pick the player to grant the copy to.</div>
+    }
+
+    <div class="mb-3">
+        <label class="form-label" for="Input_NameOrUid">Player name / User ID</label>
+        <input class="form-control" id="Input_NameOrUid" name="Input.NameOrUid" value="@Model.Input.NameOrUid" required />
+    </div>
+
+    <partial name="_EventItemFields" model="@(new EventItemFieldsModel(Model.Input, "Input", false))" />
+
+    <input type="submit" value="Grant" class="btn btn-primary">
+    <a asp-page="./Index" class="btn btn-secondary">Cancel</a>
+</form>

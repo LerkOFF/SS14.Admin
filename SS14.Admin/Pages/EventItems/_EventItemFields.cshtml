@@ -1,0 +1,59 @@
+@model SS14.Admin.Pages.EventItems.EventItemFieldsModel
+@{
+    var p = Model.Prefix;
+    var i = Model.Input;
+}
+
+<div class="mb-3">
+    <label class="form-label" for="@(p)_PrototypeId">Prototype ID</label>
+    <input class="form-control font-monospace" id="@(p)_PrototypeId" name="@(p).PrototypeId" value="@i.PrototypeId" required
+           placeholder="ClothingHeadHatBeret" />
+    <div class="form-text">Entity prototype ID, exactly as in YAML (case-sensitive).</div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label" for="@(p)_CustomName">Custom name</label>
+        <input class="form-control" id="@(p)_CustomName" name="@(p).CustomName" value="@i.CustomName" placeholder="(prototype name)" />
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label" for="@(p)_CustomDescription">Custom description</label>
+        <input class="form-control" id="@(p)_CustomDescription" name="@(p).CustomDescription" value="@i.CustomDescription" placeholder="(prototype description)" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label class="form-label" for="@(p)_CreditCost">Cost (spesos)</label>
+        <input class="form-control" type="number" min="0" id="@(p)_CreditCost" name="@(p).CreditCost" value="@i.CreditCost" />
+        <div class="form-text">Deducted from the bank account on spawn. 0 = free.</div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label class="form-label" for="@(p)_MaxUses">Max uses</label>
+        <input class="form-control" type="number" min="1" id="@(p)_MaxUses" name="@(p).MaxUses" value="@i.MaxUses" placeholder="permanent" />
+        <div class="form-text">Empty = permanent (spawns every round).</div>
+    </div>
+    @if (Model.ShowRemainingUses)
+    {
+        <div class="col-md-4 mb-3">
+            <label class="form-label" for="@(p)_RemainingUses">Remaining uses</label>
+            <input class="form-control" type="number" min="0" id="@(p)_RemainingUses" name="@(p).RemainingUses" value="@i.RemainingUses" />
+            <div class="form-text">Ignored for permanent items.</div>
+        </div>
+    }
+</div>
+
+<div class="form-check mb-3">
+    <input class="form-check-input" type="checkbox" id="@(p)_IsEnabled" name="@(p).IsEnabled" value="true" checked="@i.IsEnabled" />
+    <input type="hidden" name="@(p).IsEnabled" value="false" />
+    <label class="form-check-label" for="@(p)_IsEnabled">Enabled (the player can also toggle this in game)</label>
+</div>
+
+<details class="mb-3" open="@(!string.IsNullOrWhiteSpace(i.ComponentOverridesYaml))">
+    <summary>Component overrides (YAML, advanced)</summary>
+    <textarea class="form-control font-monospace mt-2" rows="10" id="@(p)_ComponentOverridesYaml" name="@(p).ComponentOverridesYaml">@i.ComponentOverridesYaml</textarea>
+    <div class="form-text">
+        Normally written by the game when an item is granted in game (diff from the prototype).
+        Not validated here: a broken YAML is skipped by the server with a warning in the log.
+    </div>
+</details>

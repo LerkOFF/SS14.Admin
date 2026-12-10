@@ -67,6 +67,14 @@
             }
             (<a asp-page="../RoleWhitelist/AddRoleWhitelist" asp-route-name="@Model.Player.UserId">add</a>)
         </dd>
+        <dt class="col-sm-2">Event items:</dt>
+        <dd class="col-sm-10">
+            <a asp-page="../EventItems/Index" asp-route-search="@Model.Player.UserId">@Model.EventItemsActive active / @Model.EventItemsTotal total</a>
+            @if (User.IsInRole(SS14.Admin.Helpers.EventItemsHelper.ManageRole))
+            {
+                <text>(<a asp-page="../EventItems/Create" asp-route-name="@Model.Player.UserId">grant</a>)</text>
+            }
+        </dd>
     </dl>
 </div>
 

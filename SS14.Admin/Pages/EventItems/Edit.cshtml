@@ -1,0 +1,31 @@
+@page "{id:int}"
+@using SS14.Admin.Pages.EventItems
+@model SS14.Admin.Pages.EventItems.Edit
+
+@{
+    ViewData["Title"] = $"Edit event item #{Model.Item.Id}";
+}
+
+<partial name="Shared/StatusMessageAlert" />
+
+<form method="post" class="container" asp-route-id="@Model.Item.Id">
+    <h2>Edit event item #@Model.Item.Id</h2>
+
+    <dl class="row">
+        <dt class="col-sm-2">Player:</dt>
+        <dd class="col-sm-10">
+            @if (Model.Player != null)
+            {
+                <a asp-page="/Players/Info" asp-route-userId="@Model.Player.UserId">@Model.Player.LastSeenUserName</a>
+            }
+            <span class="font-monospace">(@Model.Item.PlayerUserId)</span>
+        </dd>
+        <dt class="col-sm-2">Granted:</dt>
+        <dd class="col-sm-10">by @Model.Item.GrantedBy at @Model.Item.GrantedAt.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+    </dl>
+
+    <partial name="_EventItemFields" model="@(new EventItemFieldsModel(Model.Input, "Input", true))" />
+
+    <input type="submit" value="Save" class="btn btn-primary">
+    <a asp-page="./Index" class="btn btn-secondary">Cancel</a>
+</form>

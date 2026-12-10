@@ -6,6 +6,7 @@ using Content.Shared.Database;
 using Microsoft.EntityFrameworkCore;
 using WhitelistJoin = SS14.Admin.Helpers.WhitelistHelper.WhitelistJoin;
 using RoleWhitelistJoin = SS14.Admin.Helpers.RoleWhitelistHelper.RoleWhitelistJoin;
+using EventItemJoin = SS14.Admin.Helpers.EventItemsHelper.EventItemJoin;
 
 namespace SS14.Admin.Helpers;
 
@@ -148,6 +149,29 @@ public static class SearchHelper
 
         if (Guid.TryParse(search, out var guid))
             CombineSearch(ref expr, u => u.RoleWhitelist.PlayerUserId == guid);
+
+        return query.Where(expr);
+    }
+
+    public static IQueryable<EventItemJoin> SearchEventItems(IQueryable<EventItemJoin> query, string? search)
+    {
+        if (string.IsNullOrWhiteSpace(search))
+            return query;
+
+        search = search.Trim();
+
+        var normalized = search.ToUpperInvariant();
+        Expression<Func<EventItemJoin, bool>> expr = u =>
+            u.Player!.LastSeenUserName.ToUpper().Contains(normalized) ||
+            u.Item.PrototypeId.ToUpper().Contains(normalized) ||
+            u.Item.CustomName!.ToUpper().Contains(normalized) ||
+            u.Item.GrantedBy.ToUpper().Contains(normalized);
+
+        if (Guid.TryParse(search, out var guid))
+            CombineSearch(ref expr, u => u.Item.PlayerUserId == guid);
+
+        if (int.TryParse(search, out var id))
+            CombineSearch(ref expr, u => u.Item.Id == id);
 
         return query.Where(expr);
     }

@@ -45,6 +45,7 @@ namespace SS14.Admin
                 options.Conventions.AuthorizeFolder("/Characters");
                 options.Conventions.AuthorizeFolder("/Whitelist");
                 options.Conventions.AuthorizeFolder("/RoleWhitelist");
+                options.Conventions.AuthorizeFolder("/EventItems");
             });
 
             JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();

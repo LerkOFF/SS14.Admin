@@ -1,0 +1,145 @@
+@page
+@using SS14.Admin.Helpers
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using SS14.Admin.Pages.Tables
+@model SS14.Admin.Pages.EventItems.Index
+
+@{
+    ViewData["Title"] = "Event items";
+
+    var canManage = User.IsInRole(EventItemsHelper.ManageRole);
+
+    var highlightId = -1;
+    if (TempData.TryGetValue("HighlightEventItem", out var highlightObj) && highlightObj is int h)
+        highlightId = h;
+}
+
+<partial name="Shared/StatusMessageAlert" />
+
+<div class="container mb-3">
+    @if (canManage)
+    {
+        <a class="btn btn-primary" asp-page="./Create">Grant event item</a>
+    }
+    else
+    {
+        <span class="text-muted">Granting and editing event items requires the DEBUG flag.</span>
+    }
+</div>
+
+<form asp-page="./Index" method="get" class="container mb-3">
+    @FormHiddenRoutes.Make(Model.AllRouteData, "search", "show")
+    <div class="form-group row g-2">
+        <label class="col-md-2 col-form-label-sm" for="searchBar">Search:</label>
+        <div class="col-md-5">
+            <input type="text" id="searchBar" name="search" value="@Model.CurrentFilter" class="form-control form-control-sm"
+                   placeholder="player, user ID, prototype, name, granted by, item #"/>
+        </div>
+        <div class="col-md-3">
+            <select name="show" class="form-select form-select-sm" aria-label="Status filter">
+                @foreach (var (value, label) in new[] { ("all", "All items"), ("active", "Active (will spawn)"), ("inactive", "Disabled / used up") })
+                {
+                    if (value == Model.Show)
+                    {
+                        <option value="@value" selected>@label</option>
+                    }
+                    else
+                    {
+                        <option value="@value">@label</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-1">
+            <input type="submit" value="Search" class="btn btn-primary btn-sm w-100"/>
+        </div>
+        <div class="col-md-1">
+            <a class="btn btn-danger btn-sm w-100" asp-page="./Index">Clear</a>
+        </div>
+    </div>
+</form>
+
+<partial name="Tables/Pagination" for="Pagination"/>
+
+<div class="container">
+    <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+            <th>#</th>
+            <th><partial name="Tables/SortTabHeaderCore" model="@(new SortTabHeaderModel(Model.SortState, "name", "Player"))"/></th>
+            <th><partial name="Tables/SortTabHeaderCore" model="@(new SortTabHeaderModel(Model.SortState, "proto", "Item"))"/></th>
+            <th><partial name="Tables/SortTabHeaderCore" model="@(new SortTabHeaderModel(Model.SortState, "cost", "Cost"))"/></th>
+            <th>Uses</th>
+            <th>Status</th>
+            <th><partial name="Tables/SortTabHeaderCore" model="@(new SortTabHeaderModel(Model.SortState, "granted", "Granted"))"/></th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var (item, player) in Model.Pagination.List.PaginatedItems)
+        {
+            var className = item.Id == highlightId ? "table-success" : "";
+            <tr class="@className">
+                <td class="text-muted">@item.Id</td>
+                <td>
+                    @if (player != null)
+                    {
+                        <a asp-page="/Players/Info" asp-route-userId="@player.UserId"><strong>@player.LastSeenUserName</strong></a>
+                        <br/>
+                    }
+                    <small class="font-monospace">@item.PlayerUserId</small>
+                </td>
+                <td>
+                    @if (item.CustomName != null)
+                    {
+                        <strong>@item.CustomName</strong>
+                        <br/>
+                    }
+                    <span class="font-monospace">@item.PrototypeId</span>
+                    @if (item.CustomDescription != null)
+                    {
+                        <br/>
+                        <small class="text-muted">@item.CustomDescription</small>
+                    }
+                    @if (item.ComponentOverridesYaml != null)
+                    {
+                        <br/>
+                        <span class="badge text-bg-info" title="Has component overrides">overrides</span>
+                    }
+                </td>
+                <td>@(item.CreditCost == 0 ? "free" : item.CreditCost.ToString())</td>
+                <td>@(item.MaxUses == null ? "∞" : $"{item.RemainingUses ?? 0} / {item.MaxUses}")</td>
+                <td>
+                    @if (EventItemsHelper.IsActive(item))
+                    {
+                        <span class="badge text-bg-success">active</span>
+                    }
+                    else if (!item.IsEnabled)
+                    {
+                        <span class="badge text-bg-secondary">disabled</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-warning">used up</span>
+                    }
+                </td>
+                <td>
+                    @item.GrantedBy
+                    <br/>
+                    <small class="text-muted">@item.GrantedAt.ToString("yyyy-MM-dd HH:mm") UTC</small>
+                </td>
+                <td class="text-end text-nowrap">
+                    @if (canManage)
+                    {
+                        <a asp-page="./Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a asp-page="./Create" asp-route-copyFrom="@item.Id" class="btn btn-sm btn-outline-secondary" title="Grant a copy to another player">Copy</a>
+                        <a asp-page="./Delete" asp-route-id="@item.Id" class="btn btn-sm btn-secondary">Delete</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<partial name="Tables/Pagination" for="Pagination"/>
