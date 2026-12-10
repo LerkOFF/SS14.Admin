@@ -1,0 +1,22 @@
+@page
+@model SS14.Admin.Pages.RoleWhitelist.RemoveRoleWhitelist
+
+@{
+    var playerName = Model.Player is { } player
+        ? $"{player.LastSeenUserName} ({Model.Whitelist.PlayerUserId})"
+        : Model.Whitelist.PlayerUserId.ToString();
+
+    ViewData["Title"] = $"Remove role whitelist - {playerName}";
+}
+
+<form method="post" class="container"
+      asp-route-userId="@Model.Whitelist.PlayerUserId"
+      asp-route-roleId="@Model.Whitelist.RoleId"
+      asp-route-returnTo="@Model.ReturnTo">
+    <div class="mb-3 form-label">
+        Are you sure you want to remove the <strong class="font-monospace">@Model.Whitelist.RoleId</strong>
+        role whitelist for <strong>@playerName</strong>?
+    </div>
+    <input type="submit" value="Remove" class="btn btn-danger">
+    <a asp-page="./Index" class="btn btn-secondary">Cancel</a>
+</form>

@@ -5,6 +5,7 @@ using Content.Server.Database;
 using Content.Shared.Database;
 using Microsoft.EntityFrameworkCore;
 using WhitelistJoin = SS14.Admin.Helpers.WhitelistHelper.WhitelistJoin;
+using RoleWhitelistJoin = SS14.Admin.Helpers.RoleWhitelistHelper.RoleWhitelistJoin;
 
 namespace SS14.Admin.Helpers;
 
@@ -129,6 +130,24 @@ public static class SearchHelper
 
         if (Guid.TryParse(search, out var guid))
             CombineSearch(ref expr, u => u.Whitelist.UserId == guid);
+
+        return query.Where(expr);
+    }
+
+    public static IQueryable<RoleWhitelistJoin> SearchRoleWhitelist(IQueryable<RoleWhitelistJoin> query, string? search)
+    {
+        if (string.IsNullOrWhiteSpace(search))
+            return query;
+
+        search = search.Trim();
+
+        var normalized = search.ToUpperInvariant();
+        Expression<Func<RoleWhitelistJoin, bool>> expr = u =>
+            u.Player!.LastSeenUserName.ToUpper().Contains(normalized) ||
+            u.RoleWhitelist.RoleId.ToUpper().Contains(normalized);
+
+        if (Guid.TryParse(search, out var guid))
+            CombineSearch(ref expr, u => u.RoleWhitelist.PlayerUserId == guid);
 
         return query.Where(expr);
     }

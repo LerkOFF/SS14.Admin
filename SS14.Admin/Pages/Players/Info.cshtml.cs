@@ -14,6 +14,7 @@ public sealed class Info : PageModel
     private readonly BanHelper _banHelper;
 
     public bool Whitelisted { get; set; }
+    public List<string> RoleWhitelists { get; set; } = new();
     public Player Player { get; set; } = default!;
     public IAdminRemarksCommon[] Remarks { get; set; } = default!;
     public PlayTime[] PlayTimes { get; set; } = default!;
@@ -83,6 +84,12 @@ public sealed class Info : PageModel
             .ToArrayAsync();
 
         Whitelisted = await _dbContext.Whitelist.AnyAsync(p => p.UserId == userId);
+
+        RoleWhitelists = await _dbContext.RoleWhitelists
+            .Where(w => w.PlayerUserId == userId)
+            .Select(w => w.RoleId)
+            .OrderBy(r => r)
+            .ToListAsync();
 
         return Page();
 

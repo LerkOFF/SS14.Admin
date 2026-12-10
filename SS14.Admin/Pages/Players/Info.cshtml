@@ -48,6 +48,25 @@
                 <text><strong>❌ no</strong> (<a asp-page="../Whitelist/AddWhitelist" asp-route-name="@Model.Player.UserId">add</a>)</text>
             }
         </dd>
+        <dt class="col-sm-2">Role whitelists:</dt>
+        <dd class="col-sm-10">
+            @if (Model.RoleWhitelists.Count == 0)
+            {
+                <span class="text-muted">none</span>
+            }
+            @foreach (var role in Model.RoleWhitelists)
+            {
+                <span class="badge text-bg-secondary font-monospace me-1">
+                    @role
+                    <a asp-page="../RoleWhitelist/RemoveRoleWhitelist"
+                       asp-route-userId="@Model.Player.UserId"
+                       asp-route-roleId="@role"
+                       asp-route-returnTo="player"
+                       class="text-reset text-decoration-none ms-1" title="Remove">✕</a>
+                </span>
+            }
+            (<a asp-page="../RoleWhitelist/AddRoleWhitelist" asp-route-name="@Model.Player.UserId">add</a>)
+        </dd>
     </dl>
 </div>
 

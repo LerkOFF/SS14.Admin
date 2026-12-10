@@ -1,0 +1,71 @@
+@page
+@model SS14.Admin.Pages.RoleWhitelist.AddRoleWhitelist
+
+@{
+    ViewData["Title"] = "Add role whitelist";
+}
+
+<partial name="Shared/StatusMessageAlert" />
+
+<form method="post" class="container">
+    <div class="mb-3">
+        <label asp-for="Input.NameOrUid" class="form-label">Name / User ID</label>
+        <input asp-for="Input.NameOrUid" type="text" class="form-control" />
+        @if (Model.ExistingRoles.Count > 0)
+        {
+            <div class="form-text">
+                Already whitelisted for:
+                @foreach (var role in Model.ExistingRoles)
+                {
+                    <span class="badge text-bg-secondary font-monospace">@role</span>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Input.Roles" class="form-label">Role ID(s)</label>
+        <input asp-for="Input.Roles" type="text" class="form-control font-monospace" list="knownRoles" autocomplete="off"
+               placeholder="Captain, HeadOfSecurity" />
+        <datalist id="knownRoles">
+            @foreach (var role in Model.KnownRoles)
+            {
+                <option value="@role"></option>
+            }
+        </datalist>
+        <div class="form-text">
+            Prototype ID of a job or ghost role, exactly as in YAML (case-sensitive).
+            Several roles can be separated by commas or spaces.
+        </div>
+        @if (Model.KnownRoles.Count > 0)
+        {
+            <div class="mt-2">
+                @foreach (var role in Model.KnownRoles)
+                {
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-monospace mb-1 role-chip" data-role="@role">@role</button>
+                }
+            </div>
+        }
+    </div>
+
+    <input type="submit" value="Add" class="btn btn-primary">
+    <a asp-page="./Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+<script>
+{
+    const input = document.getElementById("Input_Roles");
+    for (const btn of document.querySelectorAll(".role-chip")) {
+        btn.addEventListener("click", () => {
+            const role = btn.dataset.role;
+            const current = input.value.split(/[\s,;]+/).filter(x => x.length > 0);
+            if (!current.includes(role))
+                current.push(role);
+            input.value = current.join(", ");
+            input.focus();
+        });
+    }
+}
+</script>
+}

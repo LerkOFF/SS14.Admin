@@ -1,0 +1,109 @@
+@page
+@using SS14.Admin.Helpers
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using SS14.Admin.Pages.Tables
+@model SS14.Admin.Pages.RoleWhitelist.Index
+
+@{
+    ViewData["Title"] = "Role whitelist";
+
+    var highlightUser = default(Guid);
+    if (TempData.TryGetValue("HighlightNewRoleWhitelist", out var highlightObj) && highlightObj is Guid g)
+        highlightUser = g;
+
+    var highlightRoles = new HashSet<string>();
+    if (TempData.TryGetValue("HighlightNewRoleWhitelistRoles", out var rolesObj) && rolesObj is string rolesStr)
+        highlightRoles = rolesStr.Split('\n', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+}
+
+<partial name="Shared/StatusMessageAlert" />
+
+<div class="container mb-3">
+    <a class="btn btn-primary" asp-page="./AddRoleWhitelist" asp-route-role="@Model.CurrentRole">Add role whitelist</a>
+</div>
+
+<form asp-page="./Index" method="get" class="container mb-3">
+    @FormHiddenRoutes.Make(Model.AllRouteData, "search", "role")
+    <div class="form-group row g-2">
+        <label class="col-md-2 col-form-label-sm" for="searchBar">Search name, ID or role:</label>
+        <div class="col-md-5">
+            <input type="text" id="searchBar" name="search" value="@Model.CurrentFilter" class="form-control form-control-sm"/>
+        </div>
+        <div class="col-md-3">
+            <select name="role" class="form-select form-select-sm" aria-label="Filter by role">
+                <option value="">All roles</option>
+                @foreach (var (roleId, count) in Model.Roles)
+                {
+                    if (roleId == Model.CurrentRole)
+                    {
+                        <option value="@roleId" selected>@roleId (@count)</option>
+                    }
+                    else
+                    {
+                        <option value="@roleId">@roleId (@count)</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-1">
+            <input type="submit" value="Search" class="btn btn-primary btn-sm w-100"/>
+        </div>
+        <div class="col-md-1">
+            <a class="btn btn-danger btn-sm w-100" asp-page="./Index">Clear</a>
+        </div>
+    </div>
+</form>
+
+<partial name="Tables/Pagination" for="Pagination"/>
+
+<div class="container">
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>
+                <partial name="Tables/SortTabHeaderCore" model="@(new SortTabHeaderModel(Model.SortState, "name", "Name"))"/>
+                /
+                <partial name="Tables/SortTabHeaderCore" model="@(new SortTabHeaderModel(Model.SortState, "uid", "User ID"))"/>
+            </th>
+            <th>
+                <partial name="Tables/SortTabHeaderCore" model="@(new SortTabHeaderModel(Model.SortState, "role", "Role"))"/>
+            </th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var (whitelist, player) in Model.Pagination.List.PaginatedItems)
+        {
+            var highlighted = whitelist.PlayerUserId == highlightUser && highlightRoles.Contains(whitelist.RoleId);
+            var className = highlighted ? "table-success" : "";
+            <tr class="@className">
+                <td>
+                    @if (player != null)
+                    {
+                        <a asp-page="/Players/Info" asp-route-userId="@player.UserId">
+                            <strong>@player.LastSeenUserName</strong>
+                        </a>
+                        <br/>
+                    }
+
+                    <small>
+                        <strong>GUID:</strong> <span class="font-monospace">@whitelist.PlayerUserId</span>
+                    </small>
+                </td>
+                <td>
+                    <a asp-page="./Index" asp-route-role="@whitelist.RoleId" class="font-monospace">@whitelist.RoleId</a>
+                </td>
+                <td class="text-end">
+                    <a asp-page="./AddRoleWhitelist" asp-route-name="@whitelist.PlayerUserId" class="btn btn-sm btn-outline-primary">Add role</a>
+                    <a asp-page="./RemoveRoleWhitelist"
+                       asp-route-userId="@whitelist.PlayerUserId"
+                       asp-route-roleId="@whitelist.RoleId"
+                       class="btn btn-sm btn-secondary">Remove</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<partial name="Tables/Pagination" for="Pagination"/>

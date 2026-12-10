@@ -19,5 +19,12 @@ Serilog:
 ForwardProxies:
   - 127.0.0.1
 
+# Опционально: ID ролей предлагаемые на странице "Add role whitelist"
+# (в дополнении к ролям которые уже есть в role_whitelists).
+#RoleWhitelist:
+#  KnownRoles:
+#    - Captain
+#    - HeadOfSecurity
+
 AuthServer: "https://central.spacestation14.io/auth"
 AllowedHosts: "*"
