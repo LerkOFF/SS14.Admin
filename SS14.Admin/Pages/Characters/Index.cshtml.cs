@@ -28,6 +28,7 @@ public sealed class CharactersIndexModel : PageModel
     {
         SortState.AddColumn("player_name", p => p.Player!.LastSeenUserName, SortOrder.Ascending);
         SortState.AddColumn("character_name", p => p.Profile.CharacterName);
+        SortState.AddColumn("bank", p => p.Profile.BankBalance);
         SortState.Init(sort, AllRouteData);
 
         Pagination.Init(pageIndex, perPage, AllRouteData);
@@ -43,7 +44,9 @@ public sealed class CharactersIndexModel : PageModel
 
         if (!string.IsNullOrWhiteSpace(CurrentFilter))
         {
-            profileQuery = profileQuery.Where(u => EF.Functions.ILike(u.Profile.CharacterName, $"%{CurrentFilter}%"));
+            profileQuery = profileQuery.Where(u =>
+                EF.Functions.ILike(u.Profile.CharacterName, $"%{CurrentFilter}%") ||
+                EF.Functions.ILike(u.Player!.LastSeenUserName, $"%{CurrentFilter}%"));
         }
 
         profileQuery = SortState.ApplyToQuery(profileQuery);

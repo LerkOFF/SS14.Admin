@@ -112,6 +112,7 @@
             <th>Gender</th>
             <th>Species</th>
             <th>Favorite job</th>
+            <th>Bank</th>
         </tr>
         </thead>
         <tbody>
@@ -125,6 +126,13 @@
                 <td>@profile.Species</td>
                 @{ var favJob = profile.Jobs.SingleOrDefault(e => e.Priority == DbJobPriority.High); }
                 <td>@(favJob == null ? "none" : favJob.JobName)</td>
+                <td class="text-nowrap">
+                    @BankHelper.Format(profile.BankBalance)
+                    @if (User.IsInRole(BankHelper.ManageRole))
+                    {
+                        <a asp-page="/Characters/EditBalance" asp-route-id="@profile.Id" asp-route-returnTo="player" class="btn btn-sm btn-outline-primary ms-1">Edit</a>
+                    }
+                </td>
             </tr>
         }
         </tbody>

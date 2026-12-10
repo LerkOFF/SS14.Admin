@@ -1,0 +1,93 @@
+@page "{id:int}"
+@using SS14.Admin.Helpers
+@model SS14.Admin.Pages.Characters.EditBalance
+
+@{
+    ViewData["Title"] = $"Bank balance - {Model.Profile.CharacterName}";
+}
+
+<partial name="Shared/StatusMessageAlert" />
+
+<div class="container">
+    <h2>Bank balance: @Model.Profile.CharacterName</h2>
+
+    <dl class="row">
+        <dt class="col-sm-2">Player:</dt>
+        <dd class="col-sm-10">
+            @if (Model.Player != null)
+            {
+                <a asp-page="/Players/Info" asp-route-userId="@Model.Player.UserId">@Model.Player.LastSeenUserName</a>
+                <span class="text-muted">(last seen @Model.Player.LastSeenTime.ToString("yyyy-MM-dd HH:mm") UTC)</span>
+            }
+            else
+            {
+                <span class="font-monospace">@Model.Profile.Preference.UserId</span>
+            }
+        </dd>
+        <dt class="col-sm-2">Slot:</dt>
+        <dd class="col-sm-10">@Model.Profile.Slot</dd>
+        <dt class="col-sm-2">Current balance:</dt>
+        <dd class="col-sm-10"><strong class="fs-5">@BankHelper.Format(Model.Profile.BankBalance)</strong></dd>
+    </dl>
+
+    <div class="alert alert-warning">
+        Пока игрок находится на сервере, игра хранит баланс в оперативной памяти, а при каждой банковской операции (покупка, получение зарплаты, использование банкомата) перезаписывает весь профиль целиком. Если внести изменения в то время, когда игрок находится в сети, они будут <strong>перезаписаны</strong>. Вносите изменения, когда игрок не в сети — тогда при следующем входе в игру он увидит обновленный баланс.
+    </div>
+
+    <form method="post" asp-route-id="@Model.Profile.Id">
+        @* Plain inputs (not asp-for), so a refreshed ExpectedBalance is not replaced by the posted value from ModelState. *@
+        <input type="hidden" name="Input.ExpectedBalance" value="@Model.Input.ExpectedBalance" />
+        <input type="hidden" name="Input.ReturnTo" value="@Model.Input.ReturnTo" />
+
+        <div class="row g-2 mb-3">
+            <div class="col-md-3">
+                <label class="form-label" for="Input_Mode">Operation</label>
+                <select class="form-select" id="Input_Mode" name="Input.Mode">
+                    @foreach (var (value, label) in new[] { ("add", "Добавить"), ("subtract", "Вычесть"), ("set", "Установить") })
+                    {
+                        if (value == Model.Input.Mode)
+                        {
+                            <option value="@value" selected>@label</option>
+                        }
+                        else
+                        {
+                            <option value="@value">@label</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="Input_Amount">Amount</label>
+                <input class="form-control" type="number" min="0" id="Input_Amount" name="Input.Amount" value="@Model.Input.Amount" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="Input_Reason">Reason (written to the admin panel log)</label>
+                <input class="form-control" id="Input_Reason" name="Input.Reason" value="@Model.Input.Reason" />
+            </div>
+        </div>
+
+        <div class="mb-3 text-muted" id="balancePreview"></div>
+
+        <input type="submit" value="Apply" class="btn btn-primary">
+        <a asp-page="./Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+{
+    const current = @Model.Profile.BankBalance;
+    const mode = document.getElementById("Input_Mode");
+    const amount = document.getElementById("Input_Amount");
+    const preview = document.getElementById("balancePreview");
+    const update = () => {
+        const a = Number(amount.value) || 0;
+        let result = mode.value === "set" ? a : mode.value === "add" ? current + a : current - a;
+        preview.textContent = `New balance: ${result.toLocaleString("ru-RU")}` + (result < 0 ? " (below zero, will be rejected)" : "");
+    };
+    mode.addEventListener("change", update);
+    amount.addEventListener("input", update);
+    update();
+}
+</script>
+}

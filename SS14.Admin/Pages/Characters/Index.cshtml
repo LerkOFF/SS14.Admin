@@ -7,12 +7,13 @@
 
 @{
     ViewData["Title"] = "Characters";
+    var canEditBank = User.IsInRole(BankHelper.ManageRole);
 }
 
 <form asp-page="./Index" method="get" class="container mb-3">
     @FormHiddenRoutes.Make(Model.AllRouteData, "search")
     <div class="form-group row">
-        <label class="col-md-3" for="searchBar">Search character name:</label>
+        <label class="col-md-3" for="searchBar">Search character or player name:</label>
         <div class="col-md-7">
             <input type="text" id="searchBar" name="search" value="@Model.CurrentFilter" class="form-control form-control-sm"/>
         </div>
@@ -33,6 +34,7 @@
         <th>Gender</th>
         <th>Species</th>
         <th>Favorite job</th>
+        <partial name="Tables/SortTabHeader" model="@(new SortTabHeaderModel(Model.SortState, "bank", "Bank"))"/>
     </tr>
     </thead>
     <tbody>
@@ -58,6 +60,13 @@
             <td>@profile.Species</td>
             @{ var favJob = profile.Jobs.SingleOrDefault(e => e.Priority == DbJobPriority.High); }
             <td>@(favJob == null ? "none" : favJob.JobName)</td>
+            <td class="text-nowrap">
+                @BankHelper.Format(profile.BankBalance)
+                @if (canEditBank)
+                {
+                    <a asp-page="./EditBalance" asp-route-id="@profile.Id" class="btn btn-sm btn-outline-primary ms-1">Edit</a>
+                }
+            </td>
         </tr>
     }
     </tbody>
