@@ -16,7 +16,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       urls: http://0.0.0.0:8080/
-      AllowedHosts: admin.xn--14-nmca.xn--p1ai
+      AllowedHosts: admin.starhorizon.ru
       # Docker gateway used by the host-side Nginx connection to the published port.
       ForwardProxies__0: ${SS14_ADMIN_FORWARD_PROXY:-172.23.0.1}
       # Kestrel can expose the same IPv4 peer as an IPv4-mapped IPv6 address.
@@ -29,7 +29,7 @@ services:
     networks:
       - ss14_prod
     healthcheck:
-      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /healthz HTTP/1.1\r\nHost: admin.xn--14-nmca.xn--p1ai\r\nX-Forwarded-Proto: https\r\nConnection: close\r\n\r\n' >&3 && grep -q 'ok' <&3"]
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /healthz HTTP/1.1\r\nHost: admin.starhorizon.ru\r\nX-Forwarded-Proto: https\r\nConnection: close\r\n\r\n' >&3 && grep -q 'ok' <&3"]
       interval: 30s
       timeout: 5s
       retries: 3
